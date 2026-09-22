@@ -201,16 +201,16 @@ export function AutoHideHeader({
                   <span>Apariencia</span>
                 </DropdownMenuSubTrigger>
                 <DropdownMenuPortal>
-                  <DropdownMenuSubContent className="bg-zinc-900 border-white/10 text-white">
+                  <DropdownMenuSubContent className="bg-background border-border text-foreground">
                     <DropdownMenuItem onClick={() => setTheme("dark")} className="cursor-pointer hover:bg-white/10 focus:bg-white/10">
                       <Moon className="mr-2 h-4 w-4" />
                       <span>Oscuro</span>
-                      {theme === "dark" && <Check className="ml-auto w-3.5 h-3.5 text-primary" />}
+                      {theme === "dark" && <span className="ml-auto text-xs opacity-50">✓</span>}
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setTheme("login")} className="cursor-pointer hover:bg-white/10 focus:bg-white/10">
+                    <DropdownMenuItem onClick={() => setTheme("aurora")} className="cursor-pointer hover:bg-white/10 focus:bg-white/10">
                       <Sparkles className="mr-2 h-4 w-4" />
                       <span>Aurora</span>
-                      {theme === "login" && <Check className="ml-auto w-3.5 h-3.5 text-primary" />}
+                      {theme === "aurora" && <span className="ml-auto text-xs opacity-50">✓</span>}
                     </DropdownMenuItem>
                   </DropdownMenuSubContent>
                 </DropdownMenuPortal>

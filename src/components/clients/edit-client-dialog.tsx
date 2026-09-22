@@ -44,7 +44,7 @@ export function EditClientDialog({ client, open, onOpenChange, companyType }: { 
     setError("")
     
     const formData = new FormData(e.currentTarget)
-    if (companyType === "TRANSPORTE_ESCOLAR") {
+    if (Object.keys(metadata).length > 0) {
       formData.set("metadata", JSON.stringify(metadata))
     }
     const result = await updateClient(client.id, formData)
@@ -93,13 +93,20 @@ export function EditClientDialog({ client, open, onOpenChange, companyType }: { 
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor={`celular-${client?.id}`} className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Celular <span className="text-red-500">*</span></Label>
-              <div className="relative">
-                <Smartphone className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <Input id={`celular-${client?.id}`} name="celular" type="tel" title="Ej: 61234567, 6123-4567, +507 6123 4567" required defaultValue={client?.celular || ""} placeholder="Ej: 61234567, 6123-4567, +507 6123 4567" className="bg-black/40 border-white/[0.07] text-zinc-200 placeholder:text-zinc-600 text-sm focus-visible:border-blue-500/50 pl-8 h-9" />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor={`celular-${client?.id}`} className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Celular <span className="text-red-500">*</span></Label>
+                <div className="relative">
+                  <Smartphone className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input id={`celular-${client?.id}`} name="celular" type="tel" title="Ej: 61234567, 6123-4567, +507 6123 4567" required defaultValue={client?.celular || ""} placeholder="Ej: 61234567" className="bg-black/40 border-white/[0.07] text-zinc-200 placeholder:text-zinc-600 text-sm focus-visible:border-blue-500/50 pl-8 h-9" />
+                </div>
               </div>
-              <p className="text-[10px] text-zinc-500 mt-1">Formatos: 61234567, 6123-4567, 6123 4567, +507 61234567</p>
+              <div className="space-y-1.5">
+                <Label htmlFor={`cedula-${client?.id}`} className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Cédula / RUC</Label>
+                <div className="relative">
+                  <Input id={`cedula-${client?.id}`} name="cedula" value={metadata.cedula || ""} onChange={handleMetadataChange} placeholder="Opcional" className="bg-black/40 border-white/[0.07] text-zinc-200 placeholder:text-zinc-600 text-sm focus-visible:border-blue-500/50 px-3 h-9" />
+                </div>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">

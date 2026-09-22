@@ -127,6 +127,15 @@ export default async function ClientDetailsPage(
                 <p className="text-white font-medium">{client.celular}</p>
               </div>
             </div>
+            {metadataObj.cedula && (
+              <div className="flex items-start gap-3 p-3 rounded-lg bg-white/5">
+                <FileText className="w-5 h-5 text-blue-400 mt-0.5 shrink-0" />
+                <div>
+                  <p className="text-xs text-zinc-500 uppercase tracking-wider">Cédula / RUC</p>
+                  <p className="text-white font-medium">{metadataObj.cedula}</p>
+                </div>
+              </div>
+            )}
             {client.email && (
               <div className="flex items-start gap-3 p-3 rounded-lg bg-white/5">
                 <Mail className="w-5 h-5 text-blue-400 mt-0.5 shrink-0" />

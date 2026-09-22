@@ -76,10 +76,10 @@ export function TopNav({ user, activeCompanyRole }: TopNavProps) {
                     <span>Oscuro</span>
                     {theme === "dark" && <span className="ml-auto text-xs opacity-50">✓</span>}
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTheme("login")} className="cursor-pointer hover:bg-muted focus:bg-muted">
+                  <DropdownMenuItem onClick={() => setTheme("aurora")} className="cursor-pointer hover:bg-muted focus:bg-muted">
                     <Sparkles className="mr-2 h-4 w-4" />
                     <span>Aurora</span>
-                    {theme === "login" && <span className="ml-auto text-xs opacity-50">✓</span>}
+                    {theme === "aurora" && <span className="ml-auto text-xs opacity-50">✓</span>}
                   </DropdownMenuItem>
                 </DropdownMenuSubContent>
               </DropdownMenuPortal>

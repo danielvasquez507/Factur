@@ -40,7 +40,7 @@ export default function RootLayout({
       <body className={`${inter.variable} font-sans antialiased`}>
         <ThemeProvider
           attribute="class"
-          defaultTheme="login"
+          defaultTheme="aurora"
           enableSystem={false}
           themes={["light", "dark", "login", "aurora"]}
         >

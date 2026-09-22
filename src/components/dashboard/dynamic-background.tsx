@@ -15,7 +15,7 @@ export function DynamicBackground() {
 
   const currentTheme = theme === 'system' ? resolvedTheme : theme
 
-  if (currentTheme === "login") {
+  if (currentTheme === "aurora" || currentTheme === "login") {
     return (
       <>
         {/* Dynamic Ambient Background */}

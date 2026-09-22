@@ -91,7 +91,7 @@ function Section({ title, items, primaryColor }: { title: string, items: any, pr
   if (elements.length === 0) return null
 
   return (
-    <View style={styles.section} wrap={false}>
+    <View style={styles.section}>
       <Text style={[styles.sectionTitle, { color: primaryColor }]}>{title}</Text>
       <View style={{ paddingLeft: 15 }}>
         {elements}
@@ -158,14 +158,14 @@ function ProfessionalHeader({ contract, company, primaryColor }: any) {
   const meta = contract.client?.metadata;
   return (
     <View style={[styles.headerProf, { borderBottomColor: primaryColor }]}>
-      <View style={styles.logoBox}>
+      <View style={{ flex: 0, minWidth: 150, marginRight: 20, alignItems: 'flex-start' }}>
         {company.logoUrl ? (
           <Image src={company.logoUrl} style={[styles.logoProf, company.logoWhiteBackground ? { backgroundColor: 'white', padding: 4, borderRadius: 4 } : {}]} />
         ) : (
           <Text style={[styles.companyName, { color: primaryColor }]}>{company.name}</Text>
         )}
       </View>
-      <View style={styles.headerRight}>
+      <View style={{ flex: 1, alignItems: 'flex-end' }}>
         <Text style={{ fontSize: 18, fontFamily: 'Helvetica-Bold', color: primaryColor, marginBottom: 4, textTransform: 'uppercase', textAlign: 'right' }}>{company.name}</Text>
         {company.slogan && (
           <Text style={{ fontSize: 9, color: '#71717a', fontFamily: 'Helvetica-BoldOblique', textAlign: 'right', marginBottom: 4 }}>
@@ -174,45 +174,38 @@ function ProfessionalHeader({ contract, company, primaryColor }: any) {
         )}
         <Text style={[styles.contractTitle, { color: primaryColor, marginBottom: 4, textAlign: 'right', fontSize: 9 }]}>{contract.title}</Text>
         
-        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 0, width: '100%', gap: 15 }}>
-          {/* Columna 1 */}
-          <View style={{ alignItems: 'flex-end' }}>
-            <Text style={styles.headerText}>
-              Período: <Text style={styles.headerTextBold}>{new Date().getFullYear()}</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', marginTop: 4, width: '100%', columnGap: '4%', rowGap: 2 }}>
+          <Text style={{ ...styles.headerText, width: '48%', textAlign: 'right' }}>
+            Período: <Text style={styles.headerTextBold}>{new Date().getFullYear()}</Text>
+          </Text>
+          {company.ruc && (
+            <Text style={{ ...styles.headerText, width: '48%', textAlign: 'right' }}>
+              RUC: <Text style={styles.headerTextBold}>{company.ruc}{company.dv ? ` DV ${company.dv}` : ""}</Text>
             </Text>
-            <Text style={styles.headerText}>
-              Inicio: <Text style={styles.headerTextBold}>{formatInTimeZone(new Date(contract.startDate), 'UTC', "dd/MM/yyyy")}</Text>
+          )}
+          <Text style={{ ...styles.headerText, width: '48%', textAlign: 'right' }}>
+            Inicio: <Text style={styles.headerTextBold}>{formatInTimeZone(new Date(contract.startDate), 'UTC', "dd/MM/yyyy")}</Text>
+          </Text>
+          {contract.endDate && (
+            <Text style={{ ...styles.headerText, width: '48%', textAlign: 'right' }}>
+              Vencimiento: <Text style={styles.headerTextBold}>{formatInTimeZone(new Date(contract.endDate), 'UTC', "dd/MM/yyyy")}</Text>
             </Text>
-            {contract.endDate && (
-              <Text style={styles.headerText}>
-                Vencimiento: <Text style={styles.headerTextBold}>{formatInTimeZone(new Date(contract.endDate), 'UTC', "dd/MM/yyyy")}</Text>
-              </Text>
-            )}
-            {company.address && (
-              <Text style={{ ...styles.headerText, textAlign: 'right' }}>
-                <Text style={styles.headerTextBold}>{company.address}</Text>
-              </Text>
-            )}
-          </View>
-          
-          {/* Columna 2 */}
-          <View style={{ alignItems: 'flex-end', maxWidth: '60%' }}>
-            {(company.celular || company.phone) && (
-              <Text style={styles.headerText} wrap={false}>
-                Cel: <Text style={styles.headerTextBold}>{[company.celular, company.phone].filter(Boolean).join(" / ")}</Text>
-              </Text>
-            )}
-            {company.ruc && (
-              <Text style={styles.headerText}>
-                RUC: <Text style={styles.headerTextBold}>{company.ruc}{company.dv ? ` DV ${company.dv}` : ""}</Text>
-              </Text>
-            )}
-            {company.companyType === "TRANSPORTE_ESCOLAR" && meta?.transportista && (
-              <Text style={styles.headerText}>
-                Transportista: <Text style={styles.headerTextBold}>{meta.transportista}</Text>
-              </Text>
-            )}
-          </View>
+          )}
+          {(company.celular || company.phone) && (
+            <Text style={{ ...styles.headerText, width: '48%', textAlign: 'right' }}>
+              Cel: <Text style={styles.headerTextBold}>{[company.celular, company.phone].filter(Boolean).join(" / ")}</Text>
+            </Text>
+          )}
+          {company.companyType === "TRANSPORTE_ESCOLAR" && meta?.transportista && (
+            <Text style={{ ...styles.headerText, width: '48%', textAlign: 'right' }}>
+              Transportista: <Text style={styles.headerTextBold}>{meta.transportista}</Text>
+            </Text>
+          )}
+          {company.address && (
+            <Text style={{ ...styles.headerText, textAlign: 'right', width: '100%', marginTop: 2 }}>
+              <Text style={styles.headerTextBold}>{company.address}</Text>
+            </Text>
+          )}
         </View>
       </View>
     </View>
@@ -275,13 +268,14 @@ export function ContractPDF({ contract, company, ownerName, orientation = "portr
         {templateType === "professional" && <ProfessionalHeader contract={contract} company={company} primaryColor={primaryColor} />}
 
         <Text style={styles.intro}>
-          Este documento constituye un acuerdo legal vinculante y formal entre <Text style={styles.fontBold}>{company.name}</Text> (en adelante "El Proveedor"){company.ruc ? ` con RUC ${company.ruc}${company.dv ? `-${company.dv}` : ""}` : ""} y <Text style={styles.fontBold}>{contract.client.name}</Text>{contract.client.email ? ` (${contract.client.email})` : ""} (en adelante "El Cliente"), para la prestación de {servicesDesc}. Ambas partes reconocen tener la capacidad legal necesaria para celebrar este contrato bajo los términos y condiciones estipulados a continuación.
+          Este documento constituye un acuerdo legal vinculante y formal entre <Text style={styles.fontBold}>{company.name}</Text> (en adelante "El Proveedor"){company.ruc ? ` con RUC ${company.ruc}${company.dv ? `-${company.dv}` : ""}` : ""} y <Text style={styles.fontBold}>{contract.client.name}</Text>{contract.client.metadata?.cedula ? ` con Cédula/RUC ${contract.client.metadata.cedula}` : contract.client.email ? ` (${contract.client.email})` : ""} (en adelante "El Cliente"), para la prestación de {servicesDesc}. Ambas partes reconocen tener la capacidad legal necesaria para celebrar este contrato bajo los términos y condiciones estipulados a continuación.
         </Text>
 
         <View style={{ marginBottom: 12, padding: 12, backgroundColor: '#fafafa', borderRadius: 4, borderLeftWidth: 3, borderLeftColor: primaryColor }}>
           <Text style={{ fontSize: 8, fontFamily: 'Helvetica-Bold', color: primaryColor, marginBottom: 6, textTransform: 'uppercase' }}>Información del Cliente</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
             <Text style={{ fontSize: 9, color: '#52525b', width: '48%' }}>Nombre: <Text style={{ color: '#18181b' }}>{contract.client.name}</Text></Text>
+            {contract.client.metadata?.cedula && <Text style={{ fontSize: 9, color: '#52525b', width: '48%' }}>Cédula / RUC: <Text style={{ color: '#18181b' }}>{contract.client.metadata.cedula}</Text></Text>}
             {contract.client.phone && <Text style={{ fontSize: 9, color: '#52525b', width: '48%' }}>Celular: <Text style={{ color: '#18181b' }}>{contract.client.phone}</Text></Text>}
             {contract.client.direccion && <Text style={{ fontSize: 9, color: '#52525b', width: '48%' }}>Dirección: <Text style={{ color: '#18181b' }}>{contract.client.direccion}</Text></Text>}
             
@@ -362,7 +356,9 @@ export function ContractPDF({ contract, company, ownerName, orientation = "portr
             <View style={styles.sigLine} />
             <View style={{ height: 40, alignItems: 'center', width: '100%' }}>
               <Text style={styles.sigName}>{contract.client.name}</Text>
-              <Text style={styles.sigRole}>Firma del Cliente</Text>
+              <Text style={{ fontSize: 7, color: '#71717a', marginTop: 4, textAlign: 'center' }}>
+                Firma del Cliente{contract.client.metadata?.cedula ? ` - Cédula: ${contract.client.metadata.cedula}` : ""}
+              </Text>
             </View>
           </View>
         </View>

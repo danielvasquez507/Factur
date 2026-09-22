@@ -52,9 +52,9 @@ export function ProfileView({ user, activeCompanyId }: { user: any, activeCompan
               {mounted && theme === "dark" && <span className="text-xs font-bold">Activo</span>}
             </button>
             <button
-              onClick={() => setTheme("login")}
+              onClick={() => setTheme("aurora")}
               className={`w-full flex items-center justify-between p-3 rounded-lg border transition-all ${
-                mounted && theme === "login" 
+                mounted && theme === "aurora" 
                   ? "bg-purple-500/20 border-purple-500/50 text-purple-100" 
                   : "bg-transparent border-white/5 text-zinc-400 hover:bg-white/5"
               }`}
@@ -63,7 +63,7 @@ export function ProfileView({ user, activeCompanyId }: { user: any, activeCompan
                 <Sparkles className="w-4 h-4 text-purple-400" />
                 <span className="font-medium text-purple-300">Aurora</span>
               </div>
-              {mounted && theme === "login" && <span className="text-xs font-bold text-purple-400">Activo</span>}
+              {mounted && theme === "aurora" && <span className="text-xs font-bold text-purple-400">Activo</span>}
             </button>
           </CardContent>
         </Card>
