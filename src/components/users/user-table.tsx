@@ -152,23 +152,32 @@ export function UserTable({ users, companies }: { users: any[], companies: any[]
                     )}
                   </TableCell>
                   <TableCell className="py-2.5 text-right" onClick={(e) => e.stopPropagation()}>
-                    {user.lockedUntil && new Date() < new Date(user.lockedUntil) ? (
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        className="h-8 px-2"
-                        onClick={async () => {
-                          const res = await unlockUser(user.id)
-                          if (res.success) toast.success("Usuario desbloqueado")
-                          else toast.error("Error al desbloquear")
-                        }}
-                      >
-                        <Unlock className="w-4 h-4 mr-1" />
-                        <span className="hidden sm:inline">Desbloquear</span>
-                      </Button>
-                    ) : (
-                       <span className="text-zinc-600 text-xs">-</span>
-                    )}
+                    <div className="flex items-center justify-end gap-2">
+                      {user.lockedUntil && new Date() < new Date(user.lockedUntil) && (
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          className="h-8 px-2"
+                          onClick={async () => {
+                            const res = await unlockUser(user.id)
+                            if (res.success) toast.success("Usuario desbloqueado")
+                            else toast.error("Error al desbloquear")
+                          }}
+                        >
+                          <Unlock className="w-4 h-4 mr-1" />
+                          <span className="hidden sm:inline">Desbloquear</span>
+                        </Button>
+                      )}
+                      {user.isActive ? (
+                        <Badge variant="outline" className="border-emerald-500/30 text-emerald-400 bg-emerald-500/10 text-[11px]">
+                          Activo
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="border-red-500/30 text-red-400 bg-red-500/10 text-[11px]">
+                          Inactivo
+                        </Badge>
+                      )}
+                    </div>
                   </TableCell>
                 </TableRow>
               ))

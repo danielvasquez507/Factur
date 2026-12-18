@@ -9,13 +9,15 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Loader2, Eye, EyeOff } from "lucide-react"
+import { Loader2, Eye, EyeOff, ShieldAlert } from "lucide-react"
+import { INACTIVE_ACCOUNT_MESSAGE, INACTIVE_ACCOUNT_TITLE } from "@/lib/auth-messages"
 
 export function LoginForm() {
   const router = useRouter()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
+  const [isInactiveError, setIsInactiveError] = useState(false)
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
 
@@ -23,10 +25,12 @@ export function LoginForm() {
     e.preventDefault()
     setLoading(true)
     setError("")
+    setIsInactiveError(false)
 
     const preCheck = await validateLoginAttempt(email)
     if (preCheck.error) {
       setError(preCheck.error)
+      setIsInactiveError(preCheck.code === "INACTIVE" || preCheck.error === INACTIVE_ACCOUNT_MESSAGE)
       setLoading(false)
       return
     }
@@ -41,6 +45,7 @@ export function LoginForm() {
       const attemptsState = await getRemainingAttempts(email)
       if (attemptsState?.error) {
         setError(attemptsState.error)
+        setIsInactiveError(attemptsState.code === "INACTIVE" || attemptsState.error === INACTIVE_ACCOUNT_MESSAGE)
       } else {
         setError("Credenciales incorrectas")
       }
@@ -57,9 +62,19 @@ export function LoginForm() {
       <form onSubmit={handleSubmit} className="p-6">
         <div className="space-y-5">
           {error && (
-            <div className="p-3 text-sm text-red-500 bg-red-950/30 rounded-lg border border-red-900/30 text-center animate-in fade-in zoom-in-95 duration-300">
-              {error}
-            </div>
+            isInactiveError ? (
+              <div className="p-3.5 text-sm text-amber-300 bg-amber-950/40 rounded-lg border border-amber-500/30 flex items-start gap-2.5 animate-in fade-in zoom-in-95 duration-300">
+                <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+                <div className="text-left space-y-0.5">
+                  <p className="font-semibold text-amber-200">{INACTIVE_ACCOUNT_TITLE}</p>
+                  <p className="text-xs text-amber-300/90 leading-relaxed">{error}</p>
+                </div>
+              </div>
+            ) : (
+              <div className="p-3 text-sm text-red-500 bg-red-950/30 rounded-lg border border-red-900/30 text-center animate-in fade-in zoom-in-95 duration-300">
+                {error}
+              </div>
+            )
           )}
           <div className="space-y-2">
             <Label htmlFor="email" className="text-zinc-400 text-xs uppercase tracking-wider">Correo electrónico</Label>

@@ -6,24 +6,32 @@ import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { BackButton } from "@/components/ui/back-button"
 import { Badge } from "@/components/ui/badge"
-import { User, Mail, Shield, Building2, Pencil, Link2, Trash2, Loader2 } from "lucide-react"
+import { User, Mail, Shield, Building2, Pencil, Link2, Trash2, Loader2, LockOpen, UserCheck, UserX } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { EditUserDialog } from "./edit-user-dialog"
 import { AssignCompanyDialog } from "./assign-company-dialog"
 import { UnlinkCompanyButton } from "./unlink-company-button"
-import { deleteUser, unlockUser } from "@/actions/users"
+import { deleteUser, unlockUser, toggleUserStatus } from "@/actions/users"
 import { toast } from "sonner"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { formatDate } from "@/lib/utils"
-import { LockOpen } from "lucide-react"
 
-export function UserDetailClient({ user, companies }: { user: any; companies: any[] }) {
+const PROTECTED_USER_ID = "8c732b08-e938-4b90-ad24-12e8b5c97c1e"
+
+export function UserDetailClient({ user, companies, currentUserId }: { user: any; companies: any[]; currentUserId?: string }) {
   const router = useRouter()
   const [editing, setEditing] = useState(false)
   const [assigning, setAssigning] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [unlocking, setUnlocking] = useState(false)
+  const [togglingStatus, setTogglingStatus] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [showDeactivateConfirm, setShowDeactivateConfirm] = useState(false)
+
+  const canToggleStatus =
+    user.id !== PROTECTED_USER_ID &&
+    user.email !== "info.danielvasquez@gmail.com" &&
+    user.id !== currentUserId
 
   const activeUserCompanies = user.userCompanies?.filter((uc: any) => uc.company?.isActive) ?? []
   const excludeCompanyIds = user.userCompanies?.map((uc: any) => uc.companyId) ?? []
@@ -49,6 +57,20 @@ export function UserDetailClient({ user, companies }: { user: any; companies: an
       toast.error(res.error)
     } else {
       toast.success("Cuenta desbloqueada exitosamente")
+      router.refresh()
+    }
+  }
+
+  const handleToggleStatus = async () => {
+    setTogglingStatus(true)
+    const res = await toggleUserStatus(user.id)
+    setTogglingStatus(false)
+    setShowDeactivateConfirm(false)
+    if (res?.error) {
+      toast.error(res.error)
+    } else {
+      toast.success(res.isActive ? "Usuario activado exitosamente" : "Usuario desactivado exitosamente")
+      router.refresh()
     }
   }
 
@@ -58,8 +80,47 @@ export function UserDetailClient({ user, companies }: { user: any; companies: an
     <div className="space-y-6">
       <BackButton label="Volver" />
 
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight text-white">{user.name}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-3xl font-bold tracking-tight text-white">{user.name}</h1>
+          {user.isActive ? (
+            <Badge variant="secondary" className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              Activo
+            </Badge>
+          ) : (
+            <Badge variant="secondary" className="bg-red-500/10 text-red-400 border border-red-500/20">
+              Inactivo
+            </Badge>
+          )}
+        </div>
+
+        {canToggleStatus && (
+          user.isActive ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={togglingStatus}
+              onClick={() => setShowDeactivateConfirm(true)}
+              className="border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 hover:text-amber-200"
+            >
+              {togglingStatus ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <UserX className="w-4 h-4 mr-2" />}
+              Desactivar usuario
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={togglingStatus}
+              onClick={handleToggleStatus}
+              className="border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 hover:text-emerald-200"
+            >
+              {togglingStatus ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <UserCheck className="w-4 h-4 mr-2" />}
+              Activar usuario
+            </Button>
+          )
+        )}
       </div>
 
       {/* Información del Usuario */}
@@ -222,6 +283,17 @@ export function UserDetailClient({ user, companies }: { user: any; companies: an
         variant="danger"
         onConfirm={handleDelete}
         loading={deleting}
+      />
+
+      <ConfirmDialog
+        open={showDeactivateConfirm}
+        onOpenChange={setShowDeactivateConfirm}
+        title="Desactivar usuario"
+        description={`¿Deseas desactivar a ${user.name}? No podrá iniciar sesión hasta que un administrador vuelva a activar su acceso.`}
+        confirmLabel="Desactivar"
+        variant="danger"
+        onConfirm={handleToggleStatus}
+        loading={togglingStatus}
       />
     </div>
   )

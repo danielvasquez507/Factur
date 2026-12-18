@@ -18,5 +18,5 @@ export default async function UserDetailPage(
 
   const companies = await getCompanies()
 
-  return <UserDetailClient user={user} companies={companies} />
+  return <UserDetailClient user={user} companies={companies} currentUserId={session.user.id} />
 }

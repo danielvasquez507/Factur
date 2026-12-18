@@ -2,6 +2,7 @@ import NextAuth from "next-auth"
 import CredentialsProvider from "next-auth/providers/credentials"
 import { prisma } from "./prisma"
 import { validateLoginAttempt, recordFailedLogin, recordSuccessfulLogin } from "@/actions/auth-actions"
+import { INACTIVE_ACCOUNT_MESSAGE } from "@/lib/auth-messages"
 import bcrypt from "bcryptjs"
 import { CredentialsSignin } from "next-auth"
 import { authConfig } from "../auth.config"
@@ -40,6 +41,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         if (!user || !user.passwordHash) {
           return null
+        }
+
+        if (!user.isActive) {
+          throw new CustomAuthError(INACTIVE_ACCOUNT_MESSAGE)
         }
 
         const isPasswordValid = await bcrypt.compare(

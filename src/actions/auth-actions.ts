@@ -1,6 +1,7 @@
 "use server"
 
 import { getBypassPrisma } from "@/lib/prisma"
+import { INACTIVE_ACCOUNT_MESSAGE } from "@/lib/auth-messages"
 
 const MAX_ATTEMPTS = 5
 const LOCKOUT_MINUTES = 15
@@ -9,10 +10,14 @@ export async function validateLoginAttempt(email: string) {
   const prisma = getBypassPrisma()
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { id: true, failedLoginAttempts: true, lockedUntil: true }
+    select: { id: true, isActive: true, failedLoginAttempts: true, lockedUntil: true }
   })
 
   if (!user) return { error: "El correo electrónico no existe en el sistema" }
+
+  if (!user.isActive) {
+    return { error: INACTIVE_ACCOUNT_MESSAGE, code: "INACTIVE" as const }
+  }
 
   // Check if locked
   if (user.lockedUntil) {
@@ -35,10 +40,14 @@ export async function getRemainingAttempts(email: string) {
   const prisma = getBypassPrisma()
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { failedLoginAttempts: true, lockedUntil: true }
+    select: { isActive: true, failedLoginAttempts: true, lockedUntil: true }
   })
   
   if (!user) return null
+
+  if (!user.isActive) {
+    return { error: INACTIVE_ACCOUNT_MESSAGE, code: "INACTIVE" as const }
+  }
 
   if (user.lockedUntil && new Date() < user.lockedUntil) {
     return { error: `Bloqueado por ${LOCKOUT_MINUTES} minutos por múltiples intentos fallidos.` }

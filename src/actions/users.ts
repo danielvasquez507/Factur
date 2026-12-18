@@ -185,9 +185,50 @@ export async function unlockUser(userId: string) {
       data: { failedLoginAttempts: 0, lockedUntil: null }
     })
     revalidatePath("/usuarios")
+    revalidatePath(`/usuarios/${userId}`)
     return { success: true }
   } catch (error) {
     return { error: "Error al desbloquear el usuario" }
+  }
+}
+
+export async function toggleUserStatus(userId: string) {
+  const session = await auth()
+  if (session?.user?.role !== "SUPER_ADMIN") return { error: "No autorizado" }
+
+  if (session.user.id === userId) {
+    return { error: "No puedes desactivar tu propia cuenta" }
+  }
+
+  const prisma = getBypassPrisma()
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, email: true, isActive: true }
+    })
+
+    if (!user) return { error: "Usuario no encontrado" }
+
+    if (
+      (user.id === PROTECTED_USER_ID || user.email === "info.danielvasquez@gmail.com") &&
+      user.isActive
+    ) {
+      return { error: "No se puede desactivar la cuenta principal de Super Admin" }
+    }
+
+    const nextIsActive = !user.isActive
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: { isActive: nextIsActive }
+    })
+
+    revalidatePath("/usuarios")
+    revalidatePath(`/usuarios/${userId}`)
+    return { success: true, isActive: nextIsActive }
+  } catch (error) {
+    return { error: "Error al actualizar el estado del usuario" }
   }
 }
 
